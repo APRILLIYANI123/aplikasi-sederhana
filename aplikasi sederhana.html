@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login & Dashboard Sederhana</title>
+  <style>
+    :root{font-family:comic san ms, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;}
+    body{margin:0;background:pink;color: #b91c1c;}
+    .center{display:flex;align-items:center;justify-content:center;height:100vh}
+    .card{background:#fff;border-radius:10px;box-shadow:0 6px 20px rgba(2,6,23,0.08);width:360px;padding:24px}
+    h2{margin:0 0 12px}
+    label{font-size:13px}
+    input[type=text],input[type=password],input[type=email],textarea,select{width:100%;padding:10px;border-radius:6px;border:1px solid #d7e0ea;margin:6px 0 12px;box-sizing:border-box}
+    button{padding:10px 14px;border-radius:8px;border:0;background:plum;color:blue;cursor:pointer}
+    .muted{color:#6b7280;font-size:13px}
+    /* dashboard */
+    .app{display:flex;height:100vh}
+    nav{width:220px;background:yellowgreen;color:#fff;padding:18px;box-sizing:border-box}
+    nav h3{margin:0 0 18px}
+    nav a{display:block;color:#cbd5e1;text-decoration:none;padding:8px 10px;border-radius:6px;margin-bottom:6px}
+    nav a.active, nav a:hover{background:burlywood;color:#fff}
+    main{flex:1;padding:28px}
+    .hide{display:none}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .card-sm{background:#fff;padding:16px;border-radius:8px;box-shadow:0 6px 16px rgba(2,6,23,0.06)}
+    form .row{display:flex;gap:12px}
+    .success{background:#ecfdf5;border:1px solid #bbf7d0;color:#065f46;padding:10px;border-radius:6px;margin-bottom:12px}
+  </style>
+</head>
+<body>
+  <!-- LOGIN LAYOUT -->
+  <div id="loginScreen" class="center">
+    <div class="card">
+    
+        <img src="d:\BELAJAR APLIKASI\foto.jpg." alt="MiniPortals Logo" style="width:200px;display:block;margin:0 auto 12px">
+      <h2>MiniPortal</h2>
+      <p class="muted">Silakan masuk menggunakan username dan password.</p>
+      <div id="loginError" class="muted" style="color:#b91c1c;display:none;margin-bottom:8px"></div>
+      <label for="username">Username</label>
+      <input id="username" type="text"  autocomplete="username" />
+      <label for="password">Password</label>
+      <input id="password" type="password"  autocomplete="current-password" />
+      <button id="btnLogin">Masuk</button>
+      
+    </div>
+  </div>
+
+  <!-- DASHBOARD LAYOUT -->
+  <div id="app" class="app hide">
+    <nav>
+      <h3><b>MiniPortal</b></h3>
+      <a href="#" data-page="dashboard" class="active">Dashboard</a>
+      <a href="#" data-page="profil">My Profil</a>
+      <a href="#" data-page="formulir">Formulir</a>
+      <a href="#" id="btnLogout">Keluar</a>
+    </nav>
+    <main>
+      <div class="topbar">
+        <div>
+          <h2 id="welcomeTitle">Dashboard</h2>
+          <div class="muted">Selamat datang, <span id="userLabel"></span></div>
+        </div>
+      </div>
+
+      <section id="page-dashboard" class="page card-sm">
+        <h3>Ringkasan</h3>
+        <p class="muted">Ini adalah halaman dashboard sederhana. Gunakan navigasi di kiri untuk membuka profil, mengisi formulir, atau keluar.</p>
+        <div style="margin-top:12px">
+          <div class="card-sm" style="display:inline-block;padding:12px;margin-right:10px">Data pengguna: <strong id="statUser">-</strong></div>
+          <div class="card-sm" style="display:inline-block;padding:12px">Formulir terkirim: <strong id="statForm">0</strong></div>
+        </div>
+      </section>
+
+      <section id="page-profil" class="page hide card-sm">
+        <h3>My Profil</h3>
+        <form id="profileForm">
+          <label for="p-name">Nama</label>
+          <input id="p-name" type="text" />
+          <label for="p-email">Email</label>
+          <input id="p-email" type="email" />
+          <button type="submit">Simpan Profil</button>
+          <div id="profileMsg" style="margin-top:8px;display:none" class="success">Profil disimpan.</div>
+        </form>
+      </section>
+
+      <section id="page-formulir" class="page hide card-sm">
+        <h3>Formulir</h3>
+        <form id="formulir">
+          <label for="f-judul">Judul</label>
+          <input id="f-judul" type="text" required />
+          <label for="f-keterangan">Keterangan</label>
+          <textarea id="f-keterangan" rows="4" placeholder="Tulis keterangan..." required></textarea>
+          <div class="row">
+            <input id="f-tanggal" type="text" placeholder="Tanggal (YYYY-MM-DD)" />
+            <select id="f-prioritas">
+              <option value="perempuan">Perempuan</option>
+              <option value="laki-laki">Laki-laki</option>
+            </select>
+          </div>
+          <button type="submit">Kirim Formulir</button>
+          <div id="formMsg" style="margin-top:8px;display:none" class="success">Formulir berhasil dikirim.</div>
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // --- konfigurasi awal ---
+    const SAMPLE_USERNAME = 'admin'
+    const SAMPLE_PASSWORD = 'admin123'
+
+    // elemen
+    const loginScreen = document.getElementById('loginScreen')
+    const app = document.getElementById('app')
+    const btnLogin = document.getElementById('btnLogin')
+    const btnLogout = document.getElementById('btnLogout')
+    const loginError = document.getElementById('loginError')
+    const userLabel = document.getElementById('userLabel')
+    const statUser = document.getElementById('statUser')
+    const statForm = document.getElementById('statForm')
+
+    // navigation
+    document.querySelectorAll('nav a[data-page]').forEach(a=>{
+      a.addEventListener('click', (e)=>{
+        e.preventDefault();
+        document.querySelectorAll('nav a').forEach(x=>x.classList.remove('active'))
+        a.classList.add('active')
+        showPage(a.dataset.page)
+      })
+    })
+
+    function showPage(page){
+      document.querySelectorAll('.page').forEach(p=>p.classList.add('hide'))
+      const el = document.getElementById('page-'+page)
+      if(el) el.classList.remove('hide')
+      document.getElementById('welcomeTitle').textContent = page === 'dashboard' ? 'Dashboard' : (page === 'profil' ? 'My Profil' : 'Formulir')
+    }
+
+    // cek session
+    function setSession(username){
+      sessionStorage.setItem('loggedUser', username)
+    }
+    function clearSession(){
+      sessionStorage.removeItem('loggedUser')
+    }
+    function getSession(){
+      return sessionStorage.getItem('loggedUser')
+    }
+
+    function openApp(username){
+      loginScreen.classList.add('hide')
+      app.classList.remove('hide')
+      userLabel.textContent = username
+      statUser.textContent = username
+      updateStats()
+      loadProfile()
+      showPage('dashboard')
+    }
+
+    function updateStats(){
+      const sent = localStorage.getItem('forms_sent') || 0
+      statForm.textContent = sent
+    }
+
+    // login
+    btnLogin.addEventListener('click', ()=>{
+      const u = document.getElementById('username').value.trim()
+      const p = document.getElementById('password').value
+      loginError.style.display = 'none'
+      if(!u || !p){
+        loginError.textContent = 'Isi username dan password.'
+        loginError.style.display = 'block'
+        return
+      }
+      // cek sederhana -- di aplikasi nyata cek di server
+      if(u === SAMPLE_USERNAME && p === SAMPLE_PASSWORD){
+        setSession(u)
+        openApp(u)
+      } else {
+        loginError.textContent = 'Username atau password salah.'
+        loginError.style.display = 'block'
+      }
+    })
+
+    // logout
+    btnLogout.addEventListener('click', (e)=>{
+      e.preventDefault()
+      clearSession()
+      // reset UI
+      app.classList.add('hide')
+      loginScreen.classList.remove('hide')
+      document.getElementById('username').value = ''
+      document.getElementById('password').value = ''
+    })
+
+    // profile
+    const profileForm = document.getElementById('profileForm')
+    profileForm.addEventListener('submit', (e)=>{
+      e.preventDefault()
+      const name = document.getElementById('p-name').value
+      const email = document.getElementById('p-email').value
+      localStorage.setItem('profile_name', name)
+      localStorage.setItem('profile_email', email)
+      document.getElementById('profileMsg').style.display = 'block'
+      setTimeout(()=>document.getElementById('profileMsg').style.display = 'none', 2000)
+    })
+    
+
+    function loadProfile(){
+      document.getElementById('p-name').value = localStorage.getItem('profile_name') || ''
+      document.getElementById('p-email').value = localStorage.getItem('profile_email') || ''
+    }
+
+    // formulir
+    const form = document.getElementById('formulir')
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault()
+      const judul = document.getElementById('f-judul').value
+      const ket = document.getElementById('f-keterangan').value
+      if(!judul || !ket) return alert('Lengkapi judul dan keterangan')
+      // simpan sederhana ke localStorage sebagai daftar
+      const list = JSON.parse(localStorage.getItem('forms') || '[]')
+      list.push({judul,ket,tanggal:document.getElementById('f-tanggal').value || new Date().toISOString().slice(0,10),prioritas:document.getElementById('f-prioritas').value})
+      localStorage.setItem('forms', JSON.stringify(list))
+      const sent = Number(localStorage.getItem('forms_sent') || 0) + 1
+      localStorage.setItem('forms_sent', sent)
+      document.getElementById('formMsg').style.display = 'block'
+      setTimeout(()=>document.getElementById('formMsg').style.display = 'none', 2000)
+      form.reset()
+      updateStats()
+    })
+
+    // auto-login bila session sudah ada
+    window.addEventListener('load', ()=>{
+      const s = getSession()
+      if(s){
+        openApp(s)
+      }
+    })
+  </script>
+</body>
+</html>
